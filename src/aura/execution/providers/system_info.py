@@ -6,6 +6,7 @@ import platform
 import sys
 from typing import Any
 
+from ..._version import __version__
 from ...models.capabilities import CapabilityMetadata, CapabilityProvider, RiskLevel
 
 
@@ -36,5 +37,5 @@ class SystemInfoProvider(CapabilityProvider):
             "platform": platform.system(),
             "python_version": sys.version,
             "process_id": os.getpid(),
-            "runtime_version": "0.1.0",
+            "runtime_version": __version__,
         }

@@ -293,6 +293,9 @@ class AURARuntime:
                 source="kernel",
                 payload={"runtime_id": str(self._runtime_id)},
             ))
+            # Cancel any task that never reached a terminal state so no
+            # work is left in flight across the shutdown.
+            await self.scheduler.shutdown()
             await self.event_bus.stop()
             self._started = False
 

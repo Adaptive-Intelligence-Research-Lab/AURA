@@ -1,6 +1,7 @@
 """Tests for v0.1 core capability providers."""
 import pytest
 
+import aura
 from aura.execution.providers import EchoProvider, SleepProvider, SystemInfoProvider
 
 
@@ -83,7 +84,10 @@ class TestSystemInfoProvider:
     async def test_execute_runtime_version(self):
         provider = SystemInfoProvider()
         result = await provider.execute({})
-        assert result["runtime_version"] == "0.1.0"
+        # Asserted against the canonical declaration rather than a pinned
+        # literal, so a version bump cannot silently desynchronise this
+        # provider from the rest of the package (finding F-14).
+        assert result["runtime_version"] == aura.__version__
 
 
 class TestSleepProvider:
