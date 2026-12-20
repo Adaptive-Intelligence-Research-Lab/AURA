@@ -63,11 +63,11 @@ The Runtime Kernel coordinates the runtime's cognitive workspace for each user i
 
 ### Validation
 
-- **258 tests** — all passing (unit, integration, E2E)
+- **266 tests** — all passing (239 unit, 17 integration, 10 E2E)
 - **ruff** — all checks passed
 - **mypy** — 0 errors (43 source files)
-- **v0.2.0 benchmarks** — all 16 architecture-spec budgets met (fastest: model selection 0.0002ms p50; slowest: dependency resolution 0.80ms p50)
-- **v0.1 baseline unchanged** — 264,670 events/sec, 4.4μs p50 latency, 0.03ms action execution
+- **v0.2.0 benchmarks** — all 16 architecture-spec budgets met on the v0.2.0 tree (fastest: model selection 0.0003ms p50; slowest: dependency resolution 0.90ms p50)
+- **v0.1 baseline re-measured** — 260,695 events/sec, 4.5μs p50 latency, 0.03ms action execution
 
 ---
 
@@ -106,7 +106,7 @@ AURA/
 │       ├── logger.py                  #     Logger wrapper
 │       ├── metrics.py                 #     MetricsCollector
 │       └── tracing.py                 #     TraceContext
-├── tests/                             # Test suite (258 tests)
+├── tests/                             # Test suite (266 tests)
 │   ├── unit/                          #   Unit tests (models, runtime, execution, observability, session, context, scheduler, resources, adversarial)
 │   ├── integration/                   #   Integration tests
 │   └── e2e/                           #   End-to-end tests

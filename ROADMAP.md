@@ -29,7 +29,7 @@
 - [x] Agent Scheduler
 - [x] Resource Manager
 - [x] Extended Governance Engine
-- [x] 258 tests (unit, integration, E2E)
+- [x] 266 tests (unit, integration, E2E)
 - [x] Performance benchmarks (16 budgets met)
 - [x] ADR-001 — Runtime Kernel composition
 

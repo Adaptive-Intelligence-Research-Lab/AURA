@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **4 Lifecycle Enums** — `SessionState`, `TaskState`, `ContextState`, `ResourceState`
 - **23 New Event Types** — session, context, task, resource, and governance lifecycle events
 - **4 Config Sections** — `session`, `context`, `scheduler`, `resources`
-- **104 New Tests** — unit (session, context, scheduler, resources, governance), integration, and E2E
+- **112 New Tests** — 88 in new unit/integration/E2E suites (session, context, scheduler, resources, governance) plus 24 added to existing suites, taking the total from 154 to 266
 - **v0.2.0 Performance Benchmarks** — all 16 architecture-spec budgets measured and met
 - **ADR-001** — Runtime Kernel composition decisions
 
@@ -29,10 +29,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `health()` retains all v0.1 keys and adds `sessions`, `scheduler`, and `resources` sections
 - `GovernanceDecision` gained optional `risk_score`, `matched_policy`, `audit_id`, and `requires_confirmation` fields
 - `GovernanceGate.check()` accepts an optional `GovernanceContext` defaulting to `None`
+- `AgentScheduler.shutdown()` cancels in-flight work and refuses new submissions; `AURARuntime.stop()` invokes it
+
+### Fixed
+- **Scheduler no longer overwrites terminal task states** — a second `run()` previously replaced a completed task's successful result with a spurious "Blocked by an unsatisfied dependency" failure
+- **Scheduler rejects unsatisfiable dependencies at submit time** — depending on a task that already failed or was cancelled is now rejected rather than accepted and silently cancelled later
+- **Governance fails closed on a malformed policy** — a rule whose effect is not `allow`, `deny`, or `require_confirmation` is now denied and audited instead of silently permitting execution
 
 ### Compatibility
 - v0.1 public API and behaviour unchanged — no breaking changes
-- v0.1 event-bus baseline unchanged: 264,670 events/sec, 4.4μs p50 latency, 0.03ms action execution
+- v0.1 event-bus baseline re-measured on the v0.2.0 tree: 260,695 events/sec, 4.5μs p50 latency, 0.03ms action execution
+- v0.1.0 suite re-verified against the immutable `v0.1.0` tag: 154/154 passing; the only two v0.1.0 assertions that differ against v0.2.0 are the intentional version bump and the 23 added event types
+
+### Audit
+- **Final release integrity audit** — see `docs/audits/AURA-v0.2.0-final-integrity-audit.md` for the full findings, evidence and remediation record
 
 ## [0.1.0] - 2026-08-10
 
