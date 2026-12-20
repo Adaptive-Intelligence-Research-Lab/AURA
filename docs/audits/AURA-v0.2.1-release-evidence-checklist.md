@@ -31,9 +31,9 @@ and is preserved throughout:
 | # | Item | @ v0.2.0 tag | @ HEAD (local) | @ HEAD (CI) | Status |
 |---|------|--------------|----------------|-------------|--------|
 | 1.1 | Suite collected | 266 | 309 | 309 | Verified |
-| 1.2 | Suite passed | 266 | 309 | 303 | Verified |
+| 1.2 | Suite passed | 266 | 309 | 309 | Verified |
 | 1.3 | Suite failed | 0 | 0 | 0 | Verified |
-| 1.4 | Suite skipped | 0 | 0 | 6 | **Corrected** — see below |
+| 1.4 | Suite skipped | 0 | 0 | 0 | Verified |
 | 1.5 | Suite errors | 0 | 0 | 0 | Verified |
 | 1.6 | Runtime | Python 3.11, pytest 9.1.1, pytest-asyncio 1.4.0 (mode=auto) | same | Python 3.11, pytest 9.2.0, pytest-asyncio 1.5.0 (mode=auto) | Verified |
 
@@ -49,9 +49,9 @@ regression suite added for F-01 through F-04, F-13 and F-14: 16 tests for
 the scheduler and governance defects, 20 version-integrity tests and 7
 packaging tests. No test was removed, weakened, or skipped.
 
-**Correction — CI did not verify the packaging lifecycle.** The local figure
-of 309/309 was reproduced in a clean environment, but the CI run reported
-**303 passed, 6 skipped**. The six skipped tests are exactly the
+**Correction — CI did not verify the packaging lifecycle, and now does.** An
+earlier CI run against commit `ba5e88e` reported **303 passed, 6 skipped**
+rather than 309/309. The six skipped tests were exactly the
 artifact-building packaging tests in `tests/unit/test_packaging.py`
 (`test_wheel_metadata_version`, `test_wheel_contains_the_canonical_version_module`,
 `test_wheel_metadata_summary_is_not_stale`, `test_sdist_metadata_version`,
@@ -69,11 +69,13 @@ skipped themselves. The skip was environmental and intentional in the test
 code, but it left the distribution-metadata lifecycle — the surface F-14
 was raised against — unverified in CI.
 
-**Remediation.** `hatchling>=1.0` was added to the `dev` extra. This was
-validated by recreating the CI environment from scratch (fresh venv,
-`pip install -e ".[dev]"`, then `pytest tests/ -q`): **309 passed, 0 skipped**,
-exit status 0, with all 7 packaging tests executing and passing rather than
-skipping.
+**Remediation.** `hatchling>=1.0` was added to the `dev` extra (commit
+`726f573`). Verified first by recreating the CI environment from scratch
+(fresh venv, `pip install -e ".[dev]"`, `pytest tests/ -q`): **309 passed,
+0 skipped**, exit status 0, with all 7 packaging tests executing. Then
+verified in CI itself: run `50685776358` against `726f573` reports **309
+passed, 0 skipped** in 14.33s, with all 7 packaging tests PASSED. The
+packaging lifecycle is now CI-enforced.
 
 ## 2. Static Analysis
 
@@ -204,7 +206,7 @@ key.
 | 7.5 | Benchmarks are host-specific and not CI-enforced | Accepted |
 | 7.6 | The QA probe covers the six audited findings and the original 15 behaviours; it is not an exhaustive correctness instrument | Accepted — see §4 |
 | 7.7 | `aura.__version__` disagrees with `pyproject.toml` and `RuntimeConfig().version` | **Resolved in v0.2.1 — F-14** |
-| 7.8 | `gh` keyring credential is invalid; `GH_TOKEN` env credential is active | Open — see integration readiness §6 |
+| 7.8 | `gh` keyring credential is invalid; the `GH_TOKEN` environment variable is the working credential | Open — see integration readiness §6 |
 
 ## 8. F-13 Independent Verification
 
@@ -283,8 +285,9 @@ in `tests/unit/test_packaging.py`. Before the remediation in §1, those 7
 tests **skipped in CI** because `hatchling` was absent from the CI
 environment, so rows 9.8–9.10 rested on manual execution rather than on
 CI-enforced automation. With `hatchling` added to the `dev` extra they now
-execute in CI, and the rows are backed by automated regression tests in the
-same job that runs the rest of the suite.
+execute in CI — CI run `50685776358` reports all 7 PASSED — and the rows are
+backed by automated regression tests in the same job that runs the rest of
+the suite.
 
 **Full inventory.** The F-14 root-cause analysis established that the v0.2.0
 release carried **six** version declarations, not the three originally

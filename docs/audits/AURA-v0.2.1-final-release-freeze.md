@@ -394,12 +394,13 @@ earlier run.
 
 **Test decomposition:** 282 unit + 17 integration + 10 E2E = **309**.
 
-### 7.0 CI did not exercise the packaging tests
+### 7.0 CI initially skipped the packaging tests — now corrected
 
-The figures in 7.1–7.3 are **local** results. The CI run for this branch
-reported **303 passed, 6 skipped** — not 309/309. The six skipped tests are
-the artifact-building packaging tests in `tests/unit/test_packaging.py`;
-the seventh packaging test does not build an artifact and passed in CI.
+The figures in 7.1–7.3 are **local** results. An earlier CI run against
+commit `ba5e88e` reported **303 passed, 6 skipped** — not 309/309. The six
+skipped tests are the artifact-building packaging tests in
+`tests/unit/test_packaging.py`; the seventh packaging test does not build
+an artifact and passed in CI.
 
 **Root cause.** `hatchling` was declared only in `[build-system].requires`
 and not in the `dev` extra. PEP 517 build isolation installs the build
@@ -410,10 +411,13 @@ The skip was environmental, not a defect in the test logic — but it meant
 the distribution-metadata lifecycle that F-14 was raised against (rows
 5.1.3–5.1.9, §9.8–9.10) was **not** verified by CI.
 
-**Remediation.** `hatchling>=1.0` was added to the `dev` extra. Verified by
-recreating the CI environment from scratch — fresh venv, `pip install -e
-".[dev]"`, `pytest tests/ -q` — which yields **309 passed, 0 skipped**
-(exit 0), with all 7 packaging tests executing rather than skipping.
+**Remediation.** `hatchling>=1.0` was added to the `dev` extra (commit
+`726f573`). Verified first by recreating the CI environment from scratch —
+fresh venv, `pip install -e ".[dev]"`, `pytest tests/ -q` — which yields
+**309 passed, 0 skipped** (exit 0), with all 7 packaging tests executing
+rather than skipping. Then verified in CI itself: run `50685776358` against
+`726f573` reports **309 passed, 0 skipped** in 14.33s, with all 7
+packaging tests PASSED.
 
 **Test count history:** 154 (v0.1.0) → 266 (v0.2.0 tag) → 282 (after the
 F-01…F-04 and F-13 remediation) → **309** (after the F-14 remediation:
@@ -647,13 +651,13 @@ git push origin v0.2.1
 
 **Not established:**
 
-- That the integration has **succeeded**. No branch was pushed, no PR was
-  opened, no merge performed, no tag created, no release published.
-- That CI passes **with the packaging tests enabled**. The CI run against
-  these commits reported 303 passed and 6 skipped; the skip was caused by
-  `hatchling` missing from the `dev` extra (§7.0). The remediation is
-  verified only against a locally recreated CI environment — CI has not yet
-  re-run with the corrected `pyproject.toml`.
+- That the integration has **succeeded**. The remediation branch
+  `fix/v0.2.0-release-integrity` has been pushed and PR #4 into `develop`
+  is open, but no merge was performed, no tag created, and no release
+  published.
+- That CI passes **with the packaging tests enabled**. CI run `50685776358`
+  against `726f573` reports 309 passed and 0 skipped, with all 7 packaging
+  tests executing rather than skipping (§7.0).
 - That the GitHub merge will be conflict-free. The branch topology
   indicates a clean fast-forward, but the remote was not modified to prove
   it.
