@@ -67,7 +67,7 @@ The Runtime Kernel coordinates the runtime's cognitive workspace for each user i
 - **ruff** — all checks passed
 - **mypy** — 0 errors (43 source files)
 - **v0.2.0 benchmarks** — all 16 architecture-spec budgets met on the v0.2.0 tree (fastest: model selection 0.0003ms p50; slowest: dependency resolution 0.90ms p50)
-- **v0.1 baseline re-measured** — 260,695 events/sec, 4.5μs p50 latency, 0.03ms action execution
+- **v0.1 baseline re-measured** — 256,803–260,695 events/sec, 4.5μs p50 latency, 0.03ms action execution
 
 ---
 

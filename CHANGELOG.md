@@ -38,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Compatibility
 - v0.1 public API and behaviour unchanged — no breaking changes
-- v0.1 event-bus baseline re-measured on the v0.2.0 tree: 260,695 events/sec, 4.5μs p50 latency, 0.03ms action execution
+- v0.1 event-bus baseline re-measured on the v0.2.0 tree: 256,803–260,695 events/sec, 4.5μs p50 latency, 0.03ms action execution
 - v0.1.0 suite re-verified against the immutable `v0.1.0` tag: 154/154 passing; the only two v0.1.0 assertions that differ against v0.2.0 are the intentional version bump and the 23 added event types
 
 ### Audit

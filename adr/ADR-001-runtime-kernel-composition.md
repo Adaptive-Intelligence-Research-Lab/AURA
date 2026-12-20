@@ -115,7 +115,7 @@ Every budget declared in the architecture specs is measured by `benchmarks/kerne
 | `ruff check src/ tests/` | Clean |
 | `mypy src/aura/ --ignore-missing-imports` | No issues, 43 source files |
 | v0.2.0 performance budgets | All 16 met |
-| v0.1 event-bus baseline | No regression (260,695 eps, 4.5μs p50) |
+| v0.1 event-bus baseline | No regression (256,803–260,695 eps, 4.5μs p50) |
 
 The test count above was re-verified during the v0.2.0 final integrity
 audit. The figure of 258 originally recorded here was incorrect: the

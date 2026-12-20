@@ -379,17 +379,17 @@ Corrected to **112**, with the decomposition stated explicitly ("88 in new unit/
 
 #### Description
 
-Three documents stated the v0.1 event-bus baseline as **264,670 events/sec, 4.4μs p50 latency**. Re-running the v0.1 benchmark against the v0.2.0 tree produced **260,695 events/sec, 4.5μs p50**.
+Three documents stated the v0.1 event-bus baseline as **264,670 events/sec, 4.4μs p50 latency**. Re-running the v0.1 benchmark against the v0.2.0 tree produced **256,803–260,695 events/sec, 4.5μs p50** across repeated runs.
 
 #### Assessment
 
-This is **not** a v0.2.0 regression. The v0.1 benchmark measures wall-clock throughput on a shared, variable machine; run-to-run variation of roughly 1.5% is expected. The original 264,670 figure was measured on different hardware conditions and is not reproducible to the digit.
+This is **not** a v0.2.0 regression. The v0.1 benchmark measures wall-clock throughput on a shared, variable machine. Repeated execution of the same benchmark on the same unchanged tree yielded 260,695 eps and 256,803 eps — a spread of roughly 1.5%. The original 264,670 figure was measured on different hardware conditions and is not reproducible to the digit.
 
-However, the documents asserted the baseline was "unchanged", which is a claim that cannot be supported by a single re-measurement.
+However, the documents asserted the baseline was "unchanged", which is a claim that cannot be supported by a single re-measurement — and the quoted figure implied a precision the measurement does not have.
 
 #### Remediation
 
-The figures are replaced with the values actually measured on the v0.2.0 tree (260,695 eps, 4.5μs p50), and the wording changed from "unchanged" to "re-measured on the v0.2.0 tree" so the claim no longer implies bit-identical reproducibility of a throughput measurement.
+The quoted figures now give the **measured range** observed on the v0.2.0 tree (256,803–260,695 eps, 4.5μs p50), and the wording changed from "unchanged" to "re-measured on the v0.2.0 tree" so the claim no longer implies bit-identical reproducibility of a throughput measurement. A single-point throughput figure is not a defensible release claim; a range is.
 
 ---
 
@@ -707,7 +707,7 @@ These are **not** defects. They are boundaries of what v0.2.0 implements, record
 
 | File | Change |
 |------|--------|
-| `README.md` | 258 → **266** tests, with the 239/17/10 category split; baseline figures replaced with re-measured values; benchmark line updated to the verified p50 values |
+| `README.md` | 258 → **266** tests, with the 239/17/10 category split; baseline figures replaced with the re-measured range; benchmark line updated to the verified p50 values |
 | `CHANGELOG.md` | 104 → **112** new tests with the decomposition stated; a **Fixed** section added for F-01 through F-03; baseline wording changed from "unchanged" to "re-measured" |
 | `ROADMAP.md` | 258 → **266** tests |
 | `adr/ADR-001-runtime-kernel-composition.md` | 258 → **280** tests (post-remediation value); baseline figures updated; a note records that the original 258 figure was incorrect |
