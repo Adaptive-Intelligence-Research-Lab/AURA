@@ -1,4 +1,5 @@
 """Tests for Config model — AURA-SPEC-010."""
+import aura
 from aura.models.config import (
     AuraConfig,
     EventBusConfig,
@@ -13,7 +14,9 @@ class TestRuntimeConfig:
     def test_defaults(self):
         config = RuntimeConfig()
         assert config.name == "aura"
-        assert config.version == "0.2.0"
+        # Derived from the canonical version declaration, not a pinned
+        # literal (finding F-14).
+        assert config.version == aura.__version__
 
 
 class TestEventBusConfig:

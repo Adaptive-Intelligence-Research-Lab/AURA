@@ -9,11 +9,13 @@ from dataclasses import dataclass, field
 
 import yaml
 
+from .._version import __version__
+
 
 @dataclass
 class RuntimeConfig:
     name: str = "aura"
-    version: str = "0.2.0"
+    version: str = field(default_factory=lambda: __version__)
 
 
 @dataclass

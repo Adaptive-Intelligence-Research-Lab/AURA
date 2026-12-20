@@ -1,6 +1,6 @@
 runtime:
   name: aura
-  version: "0.2.0"
+  version: "0.2.1"
 
 event_bus:
   queue_size: 1000

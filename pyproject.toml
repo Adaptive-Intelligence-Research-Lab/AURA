@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aura"
-version = "0.2.0"
 requires-python = ">=3.11"
-description = "Adaptive Unified Reasoning Agent - Runtime Kernel v0.2"
+description = "Adaptive Unified Reasoning Agent - Runtime Kernel"
 authors = [{name = "AIR Lab"}]
+dynamic = ["version"]
 
 dependencies = [
     "pydantic>=2.0",
@@ -25,9 +25,19 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/aura"]
 
+# The canonical version literal lives in src/aura/_version.py. Hatchling
+# reads it at build time, so the wheel/sdist metadata and the runtime
+# `aura.__version__` value are derived from one declaration and cannot
+# drift apart. See src/aura/_version.py for the rationale.
+[tool.hatch.version]
+path = "src/aura/_version.py"
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+markers = [
+    "packaging: tests that build or install real distribution artifacts (slow)",
+]
 
 [tool.ruff]
 line-length = 120

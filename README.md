@@ -4,7 +4,7 @@
 
 AURA is a research-grade, offline-first adaptive intelligence platform. The long-term goal is a personal AI operating environment capable of reasoning, remembering, planning, learning, reflecting, and autonomously executing tasks across multiple devices.
 
-**Current Status:** v0.2.0 — Runtime Kernel (Session, Context, Scheduling, Resources, Governance)
+**Current Status:** v0.2.1 — Runtime Kernel (Session, Context, Scheduling, Resources, Governance)
 
 ---
 
@@ -35,7 +35,7 @@ mypy src/aura/ --ignore-missing-imports
 
 ---
 
-## What's Implemented (v0.2.0)
+## What's Implemented (v0.2.1)
 
 The Runtime Kernel coordinates the runtime's cognitive workspace for each user interaction, on top of the v0.1 Runtime Core.
 
@@ -63,11 +63,11 @@ The Runtime Kernel coordinates the runtime's cognitive workspace for each user i
 
 ### Validation
 
-- **266 tests** — all passing (239 unit, 17 integration, 10 E2E)
+- **309 tests** — all passing (282 unit, 17 integration, 10 E2E)
 - **ruff** — all checks passed
-- **mypy** — 0 errors (43 source files)
-- **v0.2.0 benchmarks** — all 16 architecture-spec budgets met on the v0.2.0 tree (fastest: model selection 0.0003ms p50; slowest: dependency resolution 0.90ms p50)
-- **v0.1 baseline re-measured** — 256,803–260,695 events/sec, 4.5μs p50 latency, 0.03ms action execution
+- **mypy** — 0 errors (44 source files)
+- **v0.2.1 benchmarks** — all 16 architecture-spec budgets met on the v0.2.1 tree (fastest: model selection 0.0002ms p50; slowest: dependency resolution 0.82ms p50)
+- **v0.1 baseline re-measured** — 255,017–258,074 events/sec, 4.5μs p50 latency, 0.03ms action execution
 
 ---
 
@@ -106,7 +106,7 @@ AURA/
 │       ├── logger.py                  #     Logger wrapper
 │       ├── metrics.py                 #     MetricsCollector
 │       └── tracing.py                 #     TraceContext
-├── tests/                             # Test suite (266 tests)
+├── tests/                             # Test suite (309 tests)
 │   ├── unit/                          #   Unit tests (models, runtime, execution, observability, session, context, scheduler, resources, adversarial)
 │   ├── integration/                   #   Integration tests
 │   └── e2e/                           #   End-to-end tests
@@ -122,6 +122,13 @@ AURA/
 │   ├── architecture/                  #   System architecture
 │   ├── specifications/                #   Spec documents (AURA-SPEC-001 through 010)
 │   ├── implementation/                #   Implementation results and compliance
+│   ├── audits/                        #   Release integrity audits and evidence
+│   │   ├── AURA-v0.2.0-final-integrity-audit.md
+│   │   ├── AURA-v0.2.0-release-evidence.md
+│   │   ├── AURA-v0.2.1-release-candidate-review.md
+│   │   ├── AURA-v0.2.1-release-evidence-checklist.md
+│   │   ├── AURA-v0.2.1-integration-readiness.md
+│   │   └── AURA-v0.2.1-final-release-freeze.md
 │   └── research/                      #   Release artifacts
 │       ├── AURA-v0.1.0-Release-Review.md
 │       ├── AURA-v0.1.0-Evidence-Report.md

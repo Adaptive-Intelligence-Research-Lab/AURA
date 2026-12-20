@@ -784,4 +784,50 @@ v0.2.0 does **not** contain learning, reasoning, planning, reflection or a memor
 
 ---
 
+## Addendum — Subsequent Findings (2026-12-21)
+
+This addendum is appended by the v0.2.1 release freeze. **Nothing above this
+line has been altered.** The findings, severities, evidence and test counts
+recorded in the body of this report remain exactly as they were measured and
+stated at the time of the v0.2.0 audit.
+
+### A.1 Findings added after this report was published
+
+| # | Finding | Severity | Discovered in | Status |
+|---|---------|----------|---------------|--------|
+| F-13 | Overlapping `run()` calls execute a task twice, duplicating handler side effects | Medium | v0.2.1 release candidate review | Resolved |
+| F-14 | Package version reported inconsistently across six declaration sites | Medium | v0.2.0 release evidence reconstruction | Resolved in v0.2.1 |
+
+Both were **pre-existing at tag `v0.2.0`** and neither was introduced by the
+F-01 through F-04 remediation recorded above.
+
+### A.2 Correction to the test count in this report
+
+The counts in this report (266 at tag, 282 after remediation) were correct
+when written. The suite has since grown to **309** with the v0.2.1
+version-integrity remediation: 16 tests for F-01 through F-04 and F-13, 20
+version-integrity tests for F-14, and 7 packaging tests.
+
+The figure at the time of this report remains 266/282 as a historical
+measurement. The current figure is 309.
+
+### A.3 Documentation added after this report
+
+| Document | Purpose |
+|----------|---------|
+| `docs/audits/AURA-v0.2.0-release-evidence.md` | Retroactive reconstruction of the v0.2.0 release evidence, measured against the immutable tag |
+| `docs/audits/AURA-v0.2.1-release-candidate-review.md` | Independent review that discovered F-13 |
+| `docs/audits/AURA-v0.2.1-release-evidence-checklist.md` | v0.2.1 release evidence checklist |
+| `docs/audits/AURA-v0.2.1-integration-readiness.md` | Integration readiness assessment and maintainer authorization checklist |
+| `docs/audits/AURA-v0.2.1-final-release-freeze.md` | F-14 root-cause analysis, version architecture, packaging verification and final readiness decision |
+
+### A.4 Where the F-14 evidence lives
+
+The `aura.__version__` value reported as `0.1.0` in the v0.2.0 release
+evidence report is a historical measurement of the v0.2.0 tag. The
+root-cause analysis and the remediation are documented in
+`docs/audits/AURA-v0.2.1-final-release-freeze.md` §2–§4.
+
+---
+
 *End of audit report.*

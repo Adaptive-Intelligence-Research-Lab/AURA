@@ -111,17 +111,20 @@ Every budget declared in the architecture specs is measured by `benchmarks/kerne
 
 | Check | Result |
 |-------|--------|
-| `pytest tests/ -v` | 282 passed, 0 failed, 0 skipped |
+| `pytest tests/ -v` | 309 passed, 0 failed, 0 skipped |
 | `ruff check src/ tests/` | Clean |
-| `mypy src/aura/ --ignore-missing-imports` | No issues, 43 source files |
-| v0.2.0 performance budgets | All 16 met |
-| v0.1 event-bus baseline | No regression (256,803–260,695 eps, 4.5μs p50) |
+| `mypy src/aura/ --ignore-missing-imports` | No issues, 44 source files |
+| v0.2.1 performance budgets | All 16 met |
+| v0.1 event-bus baseline | No regression (255,017–258,074 eps, 4.5μs p50) |
+| Package version surfaces | All report `0.2.1` (F-14) |
 
 The test count above was re-verified during the v0.2.0 final integrity
 audit. The figure of 258 originally recorded here was incorrect: the
 collected count at release was 266, rising to 280 after the audit's
-regression tests were added and to 282 after the v0.2.1 release
-candidate review added coverage for a concurrent-execution defect.
+regression tests were added, to 282 after the v0.2.1 release candidate
+review added coverage for a concurrent-execution defect, and to 309 after
+the F-14 version-integrity remediation added 20 version tests and 7
+packaging tests.
 
 ## References
 

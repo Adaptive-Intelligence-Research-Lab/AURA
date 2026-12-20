@@ -7,6 +7,112 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - Unreleased
+
+A patch release remediating defects found by the v0.2.0 final release
+integrity audit and the independent v0.2.1 release candidate review.
+No new features are introduced and no public API is removed.
+
+### Fixed
+
+- **Scheduler preserves terminal task state across repeated runs** — a
+  second `run()` previously replaced a completed task's successful
+  result with a spurious "Blocked by an unsatisfied dependency" failure
+  and regressed its state from completed to cancelled. Terminal tasks
+  are now excluded from the candidate set and skipped in the blocked
+  branch.
+- **Scheduler executes a task exactly once under overlapping runs** —
+  two concurrent `run()` calls could both select the same queued task
+  and execute it twice, duplicating its side effects. The dispatched
+  batch is now claimed before it is awaited, making dispatch atomic
+  with respect to a concurrent run(). This defect was present in v0.2.0.
+- **Scheduler rejects unsatisfiable dependencies at submit time** —
+  depending on a task that has already failed or been cancelled is now
+  rejected rather than accepted and silently cancelled later.
+- **Scheduler supports clean shutdown** — `AgentScheduler.shutdown()`
+  cancels every task that has not reached a terminal state and refuses
+  new submissions. `AURARuntime.stop()` invokes it, so no work is left
+  in flight across a runtime shutdown.
+- **Governance fails closed on a malformed policy** — a rule whose effect
+  is not `allow`, `deny`, or `require_confirmation` is now denied,
+  logged at ERROR level, and recorded in the audit trail instead of
+  silently permitting execution.
+- **Package version reporting is consistent** — the project version was
+  declared independently in several places and those declarations had
+  drifted: `aura.__version__` reported `0.1.0` while `pyproject.toml`
+  and `RuntimeConfig().version` reported `0.2.0`, so a consumer checking
+  the running package saw the wrong release. The version now has a single
+  canonical declaration in `aura._version`, from which `aura.__version__`,
+  `RuntimeConfig().version`, `SessionMetadata.runtime_version` and the
+  `core.system_info` capability are all derived, and from which the build
+  backend stamps the distribution metadata. This defect was present in
+  v0.2.0.
+
+### Changed
+
+- `AgentScheduler.submit()` raises `ValueError` for a dependency that can
+  never complete, and `RuntimeError` after the scheduler has been shut
+  down.
+- `AURARuntime.stop()` cancels in-flight scheduler work before stopping
+  the event bus.
+- `aura.__version__`, `RuntimeConfig().version`,
+  `SessionMetadata.runtime_version` and the `core.system_info`
+  `runtime_version` now all report `0.2.1`.
+- `pyproject.toml` declares the project version as dynamic; the build
+  backend reads it from `src/aura/_version.py` at build time, so the
+  distribution metadata and the runtime value cannot drift apart.
+
+### Added
+
+- **43 regression tests** covering the defects above, taking the suite
+  from 266 to 309. No test was removed, weakened, or skipped.
+  - 16 tests for F-01 through F-04 and F-13.
+  - 20 tests for version integrity (F-14), covering the canonical
+    declaration, every derived interface, the installed distribution
+    metadata, source-checkout imports and the absence of duplicated
+    version literals.
+  - 7 packaging tests that build a real wheel and source distribution,
+    inspect their metadata, and install the wheel into a clean virtual
+    environment. These are marked `packaging` and can be deselected with
+    `pytest -m "not packaging"`.
+- **6 regression probes** added to `qa_probe.py`, one focused check for
+  each of F-01, F-02, F-03, F-04, F-13 and F-14, bringing the probe from
+  15 to 21 checks. The probe's scope is unchanged in kind: it remains a
+  compact behavioural smoke test and does not duplicate the unit suite.
+  The new probes were validated against the immutable `v0.2.0` tag, where
+  they report 15/21 and fail on exactly the six audited defects.
+
+### Compatibility
+
+- v0.1.0 public API and behaviour unchanged — no breaking changes.
+- v0.1.0 suite re-verified against the immutable `v0.1.0` tag: 154/154
+  passing. The only three v0.1.0 assertions that differ against v0.2.1
+  are the intentional version bump, the 23 added event types, and the
+  `core.system_info` `runtime_version` value, which now reports the
+  canonical package version rather than the hard-coded `0.1.0` it
+  carried in v0.1.0 and v0.2.0.
+- All v0.1 surface changes are additive: a new optional parameter, a new
+  optional field, or a new dictionary key.
+
+### Audit
+
+- Full findings, evidence, and remediation record:
+  `docs/audits/AURA-v0.2.0-final-integrity-audit.md`
+- Independent release candidate review, including the concurrency defect
+  found by this review:
+  `docs/audits/AURA-v0.2.1-release-candidate-review.md`
+- Retroactive release evidence for the original v0.2.0 release:
+  `docs/audits/AURA-v0.2.0-release-evidence.md`
+- v0.2.1 release evidence checklist:
+  `docs/audits/AURA-v0.2.1-release-evidence-checklist.md`
+- v0.2.1 integration readiness assessment:
+  `docs/audits/AURA-v0.2.1-integration-readiness.md`
+- v0.2.1 final release freeze report, including the F-14 root-cause
+  analysis and packaging verification:
+  `docs/audits/AURA-v0.2.1-final-release-freeze.md`
+- Integration readiness assessment and maintainer authorization checklist:
+  `docs/audits/AURA-v0.2.1-integration-readiness.md`
+
 ## [0.2.0] - 2026-12-20
 
 ### Added
