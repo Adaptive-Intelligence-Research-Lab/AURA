@@ -13,7 +13,7 @@ class TestRuntimeConfig:
     def test_defaults(self):
         config = RuntimeConfig()
         assert config.name == "aura"
-        assert config.version == "0.1.0"
+        assert config.version == "0.2.0"
 
 
 class TestEventBusConfig:

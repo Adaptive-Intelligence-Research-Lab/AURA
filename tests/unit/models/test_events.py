@@ -23,8 +23,57 @@ class TestEventType:
         assert EventType.RUNTIME_STARTED == "RuntimeStarted"
         assert EventType.RUNTIME_STOPPED == "RuntimeStopped"
 
-    def test_all_nine_types(self):
-        assert len(EventType) == 9
+    def test_v01_event_types_are_preserved(self):
+        """The v0.1 vocabulary remains a subset of the v0.2.0 enum."""
+        v01_types = {
+            EventType.ACTION_CREATED,
+            EventType.ACTION_VALIDATED,
+            EventType.ACTION_STARTED,
+            EventType.ACTION_COMPLETED,
+            EventType.ACTION_FAILED,
+            EventType.CAPABILITY_REGISTERED,
+            EventType.CAPABILITY_UNREGISTERED,
+            EventType.RUNTIME_STARTED,
+            EventType.RUNTIME_STOPPED,
+        }
+        assert v01_types <= set(EventType)
+
+    def test_v02_event_groups_present(self):
+        """v0.2.0 adds session, context, task, resource and governance events."""
+        for event_type in (
+            EventType.SESSION_CREATED,
+            EventType.SESSION_ACTIVATED,
+            EventType.SESSION_SUSPENDED,
+            EventType.SESSION_RESUMED,
+            EventType.SESSION_COMPLETED,
+            EventType.SESSION_ARCHIVED,
+            EventType.SESSION_RECOVERED,
+            EventType.SESSION_TIMEOUT,
+            EventType.CONTEXT_BUILT,
+            EventType.CONTEXT_UPDATED,
+            EventType.CONTEXT_EXPIRED,
+            EventType.TASK_CREATED,
+            EventType.TASK_QUEUED,
+            EventType.TASK_SCHEDULED,
+            EventType.TASK_STARTED,
+            EventType.TASK_COMPLETED,
+            EventType.TASK_FAILED,
+            EventType.TASK_CANCELLED,
+            EventType.RESOURCE_ALLOCATED,
+            EventType.RESOURCE_RELEASED,
+            EventType.RESOURCE_EXHAUSTED,
+            EventType.POLICY_EVALUATED,
+            EventType.GOVERNANCE_DENIED,
+        ):
+            assert event_type in set(EventType)
+
+    def test_all_event_types_are_unique_strings(self):
+        """Every event type carries a distinct PascalCase string value."""
+        values = [event_type.value for event_type in EventType]
+        assert len(values) == len(set(values))
+        for value in values:
+            assert value[0].isupper()
+            assert " " not in value
 
 
 class TestEvent:
