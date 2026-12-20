@@ -35,6 +35,20 @@
 
 **Version:** v0.2.0 — Complete
 
+### Phase 3.1: Runtime Kernel Remediation ✓
+
+- [x] F-01 — scheduler preserves terminal task state across repeated runs
+- [x] F-02 — governance fails closed on a malformed policy effect
+- [x] F-03 — scheduler rejects unsatisfiable dependencies at submit time
+- [x] F-04 — scheduler supports clean shutdown
+- [x] F-13 — scheduler executes a task exactly once under overlapping runs
+- [x] F-14 — package version reported from a single canonical declaration
+- [x] 309 tests (unit, integration, E2E)
+- [x] Performance benchmarks (16 budgets met)
+- [x] Release integrity audits and evidence reports
+
+**Version:** v0.2.1 — Complete
+
 ## Phase 4: Cognitive Services
 
 - [ ] Reasoning System
@@ -89,6 +103,7 @@
 |---------|-----------|--------|
 | v0.1.0 | Runtime Core | ✅ Complete |
 | v0.2.0 | Runtime Kernel | ✅ Complete |
+| v0.2.1 | Runtime Kernel remediation (F-01…F-04, F-13, F-14) | ✅ Complete |
 | v0.3.0 | Memory + Reasoning | 🔄 Next |
 | v0.4.0 | Planning | ⏳ Pending |
 | v0.5.0 | Desktop automation | ⏳ Pending |
