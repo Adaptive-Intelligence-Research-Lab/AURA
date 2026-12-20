@@ -6,6 +6,7 @@
 **Repository:** https://github.com/Adaptive-Intelligence-Research-Lab/AURA
 **Branch:** `fix/v0.2.0-release-integrity`
 **Baseline HEAD at assessment start:** `31b158a`
+**Final HEAD after the release freeze:** `199bba4`
 **Target release:** `v0.2.1`
 **Scope:** Version integrity remediation (F-14), packaging verification, QA probe coverage correction, release documentation completion
 
@@ -485,23 +486,18 @@ rewritten.
 
 ## 12. Exact Release Integration Instructions
 
-### 12.1 Prepare the commit (already staged)
+### 12.1 The freeze commits
 
-The full change set has been staged. If a further commit is required:
+Two commits carry the v0.2.1 release freeze on top of `31b158a`:
 
-```powershell
-git commit -m "fix(version): derive all version surfaces from one canonical declaration (F-14)
+| Commit | Subject | Contents |
+|--------|---------|----------|
+| `f60f33c` | `fix(version): derive all version surfaces from one canonical declaration (F-14)` | The version architecture, 27 new tests, the extended QA probe, the v0.2.1 changelog entry, and the release documentation |
+| `199bba4` | `docs(roadmap): record the v0.2.1 remediation phase and milestone` | The roadmap's Phase 3.1 entry and the v0.2.1 milestone row |
 
-Establish a single source of truth for the project version in
-src/aura/_version.py. The build backend reads the same file at build
-time, so the distribution metadata and the runtime value can no longer
-drift apart. The v0.2.0 release carried six independent version
-declarations, two of which still reported 0.1.0.
-
-Adds 20 version-integrity tests and 7 packaging tests, extends the QA
-probe with six focused regression checks for F-01, F-02, F-03, F-04,
-F-13 and F-14, and completes the release documentation."
-```
+The branch is now **8 commits** ahead of `develop` and **7 commits** ahead of
+`origin/develop` in total terms. The working tree is clean. Nothing has been
+pushed.
 
 ### 12.2 Local verification before pushing
 
@@ -601,7 +597,7 @@ git push origin v0.2.1
 
 | # | Requirement | Status |
 |---|-------------|--------|
-| 13.2.1 | All intended documentation changes committed locally | **Yes** — staged, and committed in the freeze commit |
+| 13.2.1 | All intended documentation changes committed locally | **Yes** — commits `f60f33c` and `199bba4`; working tree clean |
 | 13.2.2 | All F-01 through F-14 findings carry accurate statuses | **Yes** — §13.1 |
 | 13.2.3 | No unresolved release-blocking defect remains | **Yes** — F-09 is an environment credential issue, not a code defect, and does not block the release artifacts |
 | 13.2.4 | Working tree is clean | **Yes** — verified after commit |
