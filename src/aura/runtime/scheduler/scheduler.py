@@ -30,6 +30,25 @@ logger = logging.getLogger(__name__)
 #: A callable that executes a task and returns its result.
 TaskHandler = Callable[[Task], Awaitable[TaskResult]]
 
+#: Task states from which a task never transitions again. A task in a
+#: terminal state holds a recorded result that must not be overwritten.
+_TERMINAL_STATES = frozenset(
+    {
+        TaskState.COMPLETED.value,
+        TaskState.FAILED.value,
+        TaskState.CANCELLED.value,
+    }
+)
+
+#: Dependency states that can never reach COMPLETED, so a task depending
+#: on them can never run.
+_UNSATISFIABLE_DEPENDENCY_STATES = frozenset(
+    {
+        TaskState.FAILED.value,
+        TaskState.CANCELLED.value,
+    }
+)
+
 
 class AgentScheduler:
     """
@@ -62,6 +81,7 @@ class AgentScheduler:
         self._default_handler: TaskHandler | None = None
         self._running: set[UUID] = set()
         self._cancelled: set[UUID] = set()
+        self._shutdown = False
 
         # Observability counters (AURA-010 §13).
         self._failure_count = 0
@@ -92,7 +112,9 @@ class AgentScheduler:
         The task is queued and its dependencies are validated. A task
         declaring an unknown dependency is rejected, because the
         scheduler SHALL NOT execute a task whose prerequisites cannot
-        be satisfied.
+        be satisfied. A dependency that has already failed or been
+        cancelled is likewise rejected, because that prerequisite can
+        never complete.
 
         Args:
             task: The task to queue
@@ -102,11 +124,22 @@ class AgentScheduler:
 
         Raises:
             ValueError: If a declared dependency is unknown
+            ValueError: If a declared dependency can never complete
+            RuntimeError: If the scheduler has been shut down
         """
+        if self._shutdown:
+            raise RuntimeError("Scheduler has been shut down")
+
         for dependency_id in task.depends_on:
             if dependency_id not in self._tasks:
                 raise ValueError(
                     f"Unknown dependency {dependency_id} for task {task.id}"
+                )
+            dependency = self._tasks[dependency_id]
+            if dependency.state in _UNSATISFIABLE_DEPENDENCY_STATES:
+                raise ValueError(
+                    f"Dependency {dependency_id} for task {task.id} is "
+                    f"{dependency.state} and can never complete"
                 )
 
         self._tasks[task.id] = task
@@ -129,11 +162,19 @@ class AgentScheduler:
         parallel, bounded by the concurrency limit. A task whose
         dependency failed or was cancelled is skipped.
 
+        Tasks that already reached a terminal state are left untouched,
+        so calling run() again does not re-execute completed work and
+        does not overwrite a recorded result.
+
         Returns:
             A mapping of task id to its result
         """
         results: dict[UUID, TaskResult] = {}
-        pending = list(self._order)
+        pending = [
+            task_id
+            for task_id in self._order
+            if not self._is_terminal(task_id)
+        ]
 
         while pending:
             ready = self._ready_tasks(pending)
@@ -143,6 +184,8 @@ class AgentScheduler:
                 # Everything left is blocked by an unsatisfiable dependency.
                 for task_id in blocked:
                     task = self._tasks[task_id]
+                    if self._is_terminal(task_id):
+                        continue
                     task.state = TaskState.CANCELLED.value
                     task.result = TaskResult(
                         success=False,
@@ -277,6 +320,26 @@ class AgentScheduler:
 
         return True
 
+    async def shutdown(self) -> None:
+        """
+        Shut the scheduler down.
+
+        Every task that has not reached a terminal state is cancelled,
+        so no work is left in flight and no queued task can later be
+        executed. The scheduler refuses new submissions afterwards.
+
+        This is idempotent.
+        """
+        self._shutdown = True
+        for task_id in list(self._order):
+            task = self._tasks.get(task_id)
+            if task is None or task.state in _TERMINAL_STATES:
+                continue
+            task.state = TaskState.CANCELLED.value
+            task.result = TaskResult(success=False, error="Scheduler shut down")
+            self._cancelled.add(task_id)
+            await self._publish(EventType.TASK_CANCELLED, task)
+
     # --- Introspection ---
 
     def get(self, task_id: UUID) -> Task | None:
@@ -313,6 +376,18 @@ class AgentScheduler:
         }
 
     # --- Internals ---
+
+    def _is_terminal(self, task_id: UUID) -> bool:
+        """
+        Return True when a task has reached a terminal state.
+
+        Terminal tasks hold a recorded result and must not be
+        re-executed, re-cancelled or overwritten by a later run().
+        """
+        task = self._tasks.get(task_id)
+        if task is None:
+            return True
+        return task.state in _TERMINAL_STATES
 
     def _ready_tasks(self, candidates: list[UUID]) -> list[UUID]:
         """
