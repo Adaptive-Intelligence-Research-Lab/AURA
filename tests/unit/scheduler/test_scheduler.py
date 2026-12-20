@@ -592,3 +592,59 @@ class TestSchedulerShutdown:
         await scheduler.shutdown()
 
         assert scheduler.state_of(task.id) == TaskState.CANCELLED
+
+
+class TestConcurrentRun:
+    """Overlapping run() calls must not execute a task twice."""
+
+    @pytest.mark.asyncio
+    async def test_concurrent_runs_do_not_double_execute(self):
+        """Two overlapping run() calls execute a task exactly once."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus)
+
+        calls: list[str] = []
+
+        async def handler(task: Task) -> TaskResult:
+            calls.append(task.name)
+            # Yield so a second run() can interleave with this one.
+            await asyncio.sleep(0.01)
+            return TaskResult(success=True, output={"ok": True})
+
+        scheduler.register_default_handler(handler)
+
+        task = await scheduler.submit(Task(name="work"))
+
+        await asyncio.gather(scheduler.run(), scheduler.run())
+
+        assert len(calls) == 1
+        assert task.state == TaskState.COMPLETED.value
+        assert task.result is not None
+        assert task.result.success is True
+        assert task.result.output == {"ok": True}
+
+    @pytest.mark.asyncio
+    async def test_concurrent_runs_execute_every_task_once(self):
+        """With many tasks, concurrent runs still execute each one once."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus, max_concurrency=8)
+
+        calls: list[str] = []
+
+        async def handler(task: Task) -> TaskResult:
+            calls.append(task.name)
+            await asyncio.sleep(0)
+            return TaskResult(success=True, output={"ok": True})
+
+        scheduler.register_default_handler(handler)
+
+        tasks = [await scheduler.submit(Task(name=f"t-{i}")) for i in range(30)]
+
+        results_a, results_b = await asyncio.gather(scheduler.run(), scheduler.run())
+
+        assert sorted(calls) == sorted(f"t-{i}" for i in range(30))
+        assert all(task.state == TaskState.COMPLETED.value for task in tasks)
+        # The union of both runs' results covers every task.
+        assert len({*results_a, *results_b}) == 30

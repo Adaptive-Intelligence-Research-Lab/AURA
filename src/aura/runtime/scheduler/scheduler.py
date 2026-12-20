@@ -198,6 +198,13 @@ class AgentScheduler:
             batch = ready[: self._max_concurrency]
             remaining = ready[self._max_concurrency :]
 
+            # Claim the dispatched tasks before awaiting them. The claim
+            # is what makes dispatch atomic with respect to a concurrent
+            # run(): without it, two overlapping run() calls could
+            # select the same queued task and execute it twice.
+            for task_id in batch:
+                self._tasks[task_id].state = TaskState.SCHEDULED.value
+
             completed = await asyncio.gather(
                 *(self._execute(task_id) for task_id in batch),
                 return_exceptions=False,
