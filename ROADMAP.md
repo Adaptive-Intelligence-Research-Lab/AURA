@@ -22,15 +22,18 @@
 
 **Version:** v0.1.0 — Complete
 
-## Phase 3: Runtime Kernel
+## Phase 3: Runtime Kernel ✓
 
-- [ ] Session Manager
-- [ ] Context Engine
-- [ ] Agent Scheduler
-- [ ] Resource Manager
-- [ ] Extended Governance Engine
+- [x] Session Manager
+- [x] Context Engine
+- [x] Agent Scheduler
+- [x] Resource Manager
+- [x] Extended Governance Engine
+- [x] 258 tests (unit, integration, E2E)
+- [x] Performance benchmarks (16 budgets met)
+- [x] ADR-001 — Runtime Kernel composition
 
-**Target:** v0.2.0
+**Version:** v0.2.0 — Complete
 
 ## Phase 4: Cognitive Services
 
@@ -85,8 +88,8 @@
 | Version | Milestone | Status |
 |---------|-----------|--------|
 | v0.1.0 | Runtime Core | ✅ Complete |
-| v0.2.0 | Runtime Kernel | 🔄 Planned |
-| v0.3.0 | Memory + Reasoning | ⏳ Pending |
+| v0.2.0 | Runtime Kernel | ✅ Complete |
+| v0.3.0 | Memory + Reasoning | 🔄 Next |
 | v0.4.0 | Planning | ⏳ Pending |
 | v0.5.0 | Desktop automation | ⏳ Pending |
 | v0.6.0 | Android automation | ⏳ Pending |

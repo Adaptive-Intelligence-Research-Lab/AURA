@@ -14,7 +14,13 @@
 
 **Classification:** Reference Architecture
 
-**Last Updated:** 2026-08-01
+**Last Updated:** 2026-12-20
+
+> **Implementation note (v0.2.0).** The six Kernel services described in §6
+> are implemented and wired into the `AURARuntime` kernel. Cognitive services
+> (Reasoning, Memory, Planning, Learning, Reflection) remain out of scope and
+> are scheduled for v0.3.0; their interfaces are satisfied by injected stubs.
+> See `adr/ADR-001-runtime-kernel-composition.md` for the recorded decisions.
 
 ---
 
@@ -200,20 +206,29 @@ Runtime Kernel
 
 Each service has a narrowly defined responsibility.
 
+The Runtime Core — the execution substrate the Kernel services run on —
+adds the Capability Registry, State Manager, and Capability Executor.
+
 ---
 
 # 7. Service Responsibilities
 
-| Service | Responsibility |
-|----------|----------------|
-| Event Fabric | Communication |
-| Session Manager | Working execution state |
-| Context Engine | Context construction |
-| Agent Scheduler | Execution orchestration |
-| Resource Manager | Compute allocation |
-| Governance Engine | Trust and authorization |
+| Service | Responsibility | Implementation |
+|---------|----------------|----------------|
+| Event Fabric | Communication | `aura.runtime.event_bus.bus.EventBus` |
+| Session Manager | Working execution state | `aura.runtime.session.manager.SessionManager` |
+| Context Engine | Context construction | `aura.runtime.context.engine.ContextEngine` |
+| Agent Scheduler | Execution orchestration | `aura.runtime.scheduler.scheduler.AgentScheduler` |
+| Resource Manager | Compute allocation | `aura.runtime.resources.manager.ResourceManager` |
+| Governance Engine | Trust and authorization | `aura.runtime.governance.gate.GovernanceGate` |
+| Capability Registry | Capability discovery | `aura.runtime.registry.capabilities.CapabilityRegistry` |
+| State Manager | Lifecycle state tracking | `aura.runtime.state.manager.StateManager` |
+| Capability Executor | Action execution | `aura.execution.executor.CapabilityExecutor` |
 
 No service duplicates another service's responsibility.
+
+All services are composed by the `AURARuntime` kernel, which constructs and
+wires them but holds no service logic of its own.
 
 ---
 
