@@ -14,6 +14,8 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from .._version import __version__
+
 
 @dataclass
 class SessionMetadata:
@@ -26,7 +28,7 @@ class SessionMetadata:
     user_id: str = "default"
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     last_activity_at: datetime = field(default_factory=lambda: datetime.now(UTC))
-    runtime_version: str = "0.2.0"
+    runtime_version: str = field(default_factory=lambda: __version__)
     device_ids: list[str] = field(default_factory=list)
 
 

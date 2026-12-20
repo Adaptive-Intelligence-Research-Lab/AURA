@@ -381,3 +381,99 @@ class TestGovernanceAuditTrail:
         policy = gate.register_policy(Policy(policy_id="p1"))
 
         assert gate.list_policies() == [policy]
+
+
+class TestMalformedPolicy:
+    """A policy that cannot be interpreted SHALL NOT permit execution."""
+
+    def test_unknown_effect_denies(self):
+        """A rule with an unrecognised effect fails closed."""
+        gate = GovernanceGate(default_policy="allow")
+        gate.register_policy(
+            Policy(
+                policy_id="p-bad",
+                rules=[
+                    PolicyRule(
+                        rule_id="r1",
+                        effect="not-a-real-effect",
+                        capabilities=["core.echo"],
+                    )
+                ],
+            )
+        )
+
+        decision = gate.check(Action(capability_id="core.echo", parameters={}))
+
+        assert decision.allowed is False
+        assert "unrecognised effect" in decision.reason
+
+    def test_unknown_effect_is_audited(self):
+        """A fail-closed decision is still recorded in the audit trail."""
+        gate = GovernanceGate()
+        gate.register_policy(
+            Policy(
+                policy_id="p-bad",
+                rules=[
+                    PolicyRule(
+                        rule_id="r1",
+                        effect="not-a-real-effect",
+                        capabilities=["core.echo"],
+                    )
+                ],
+            )
+        )
+
+        gate.check(Action(capability_id="core.echo", parameters={}))
+
+        entries = gate.audit_trail()
+        assert len(entries) == 1
+        assert entries[0].allowed is False
+
+    def test_valid_effects_are_unaffected(self):
+        """The recognised effects keep their documented behaviour."""
+        action = Action(capability_id="core.echo", parameters={})
+
+        for effect, expected in (
+            (PolicyEffect.ALLOW, True),
+            (PolicyEffect.DENY, False),
+            (PolicyEffect.REQUIRE_CONFIRMATION, True),
+        ):
+            gate = GovernanceGate(default_policy="allow")
+            gate.register_policy(
+                Policy(
+                    policy_id=f"p-{effect.value}",
+                    rules=[
+                        PolicyRule(
+                            rule_id="r1",
+                            effect=effect,
+                            capabilities=["core.echo"],
+                        )
+                    ],
+                )
+            )
+
+            decision = gate.check(action)
+
+            assert decision.allowed is expected, effect.value
+
+    def test_require_confirmation_is_flagged(self):
+        """A confirmation-required rule flags the decision explicitly."""
+        gate = GovernanceGate(default_policy="allow")
+        gate.register_policy(
+            Policy(
+                policy_id="p-confirm",
+                rules=[
+                    PolicyRule(
+                        rule_id="r1",
+                        effect=PolicyEffect.REQUIRE_CONFIRMATION,
+                        capabilities=["core.echo"],
+                    )
+                ],
+            )
+        )
+
+        decision = gate.check(Action(capability_id="core.echo", parameters={}))
+
+        assert decision.requires_confirmation is True
+        assert decision.allowed is True
+        assert "confirmation" in decision.reason

@@ -121,7 +121,6 @@ class SessionManager:
 
         metadata = SessionMetadata(
             user_id=user_id,
-            runtime_version="0.2.0",
             device_ids=list(device_ids or []),
         )
         session = Session(user_id=user_id, metadata=metadata)

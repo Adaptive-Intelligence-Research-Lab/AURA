@@ -8,7 +8,8 @@ from aura.models.capabilities import (
     CapabilityProvider,
     RiskLevel,
 )
-from aura.models.state import ActionState
+from aura.models.state import ActionState, TaskState
+from aura.models.task import Task
 from aura.runtime.kernel import AURARuntime
 
 
@@ -238,3 +239,16 @@ class TestAURARuntime:
             )
             assert result.success is True
             assert result.output == {"echo": "ctx"}
+
+    @pytest.mark.asyncio
+    async def test_stop_cancels_pending_scheduler_tasks(self):
+        """Stopping the runtime leaves no task in flight."""
+        runtime = AURARuntime()
+        await runtime.initialize()
+        await runtime.start()
+
+        task = await runtime.scheduler.submit(Task(name="pending"))
+
+        await runtime.stop()
+
+        assert runtime.scheduler.state_of(task.id) == TaskState.CANCELLED

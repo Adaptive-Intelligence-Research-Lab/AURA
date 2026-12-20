@@ -304,6 +304,26 @@ class GovernanceGate:
                     requires_confirmation=True,
                 )
 
+            if rule.effect != PolicyEffect.ALLOW:
+                # An effect that is neither a known allow, deny nor
+                # confirmation effect is a malformed rule. Fail closed:
+                # a policy that cannot be interpreted SHALL NOT permit
+                # execution.
+                logger.error(
+                    f"Governance DENIED: policy {policy.policy_id} rule "
+                    f"{rule.rule_id} has an unrecognised effect "
+                    f"{rule.effect!r}"
+                )
+                return GovernanceDecision(
+                    allowed=False,
+                    reason=(
+                        f"Policy {policy.policy_id} rule {rule.rule_id} has "
+                        f"an unrecognised effect: {rule.effect!r}"
+                    ),
+                    risk_score=risk.score,
+                    matched_policy=f"{policy.policy_id}:{rule.rule_id}",
+                )
+
             return GovernanceDecision(
                 allowed=True,
                 reason=f"Allowed by policy {policy.policy_id} rule {rule.rule_id}",
