@@ -28,14 +28,14 @@ and is preserved throughout:
 
 ## 1. Test Results
 
-| # | Item | @ v0.2.0 tag | @ HEAD | Status |
-|---|------|--------------|--------|--------|
-| 1.1 | Suite collected | 266 | 309 | Verified |
-| 1.2 | Suite passed | 266 | 309 | Verified |
-| 1.3 | Suite failed | 0 | 0 | Verified |
-| 1.4 | Suite skipped | 0 | 0 | Verified |
-| 1.5 | Suite errors | 0 | 0 | Verified |
-| 1.6 | Runtime | Python 3.11, pytest 9.1.1, pytest-asyncio 1.4.0 (mode=auto) | same | Verified |
+| # | Item | @ v0.2.0 tag | @ HEAD (local) | @ HEAD (CI) | Status |
+|---|------|--------------|----------------|-------------|--------|
+| 1.1 | Suite collected | 266 | 309 | 309 | Verified |
+| 1.2 | Suite passed | 266 | 309 | 303 | Verified |
+| 1.3 | Suite failed | 0 | 0 | 0 | Verified |
+| 1.4 | Suite skipped | 0 | 0 | 6 | **Corrected** — see below |
+| 1.5 | Suite errors | 0 | 0 | 0 | Verified |
+| 1.6 | Runtime | Python 3.11, pytest 9.1.1, pytest-asyncio 1.4.0 (mode=auto) | same | Python 3.11, pytest 9.2.0, pytest-asyncio 1.5.0 (mode=auto) | Verified |
 
 **Method.** `@ v0.2.0 tag`: `git worktree add .v020_check v0.2.0`, then
 `PYTHONPATH=<worktree>/src python -m pytest <worktree>/tests -q` against the
@@ -48,6 +48,32 @@ code. This was confirmed as a real hazard during the v0.2.0 audit.
 regression suite added for F-01 through F-04, F-13 and F-14: 16 tests for
 the scheduler and governance defects, 20 version-integrity tests and 7
 packaging tests. No test was removed, weakened, or skipped.
+
+**Correction — CI did not verify the packaging lifecycle.** The local figure
+of 309/309 was reproduced in a clean environment, but the CI run reported
+**303 passed, 6 skipped**. The six skipped tests are exactly the
+artifact-building packaging tests in `tests/unit/test_packaging.py`
+(`test_wheel_metadata_version`, `test_wheel_contains_the_canonical_version_module`,
+`test_wheel_metadata_summary_is_not_stale`, `test_sdist_metadata_version`,
+`test_wheel_installed_in_clean_env_reports_correct_version`,
+`test_clean_env_import_does_not_see_the_source_tree`). The seventh
+packaging test, `test_no_stale_build_artifacts_in_the_working_tree`, does
+not build an artifact and passed in CI.
+
+**Root cause.** `hatchling` was declared only in `[build-system].requires`,
+never in the `dev` extra. PEP 517 build isolation installs the backend
+transiently while building, but does not place it in the resulting
+environment. The CI workflow installs `pip install -e ".[dev]"`, so `import
+hatchling` raised `ImportError` inside `_require_backend()`, and the tests
+skipped themselves. The skip was environmental and intentional in the test
+code, but it left the distribution-metadata lifecycle — the surface F-14
+was raised against — unverified in CI.
+
+**Remediation.** `hatchling>=1.0` was added to the `dev` extra. This was
+validated by recreating the CI environment from scratch (fresh venv,
+`pip install -e ".[dev]"`, then `pytest tests/ -q`): **309 passed, 0 skipped**,
+exit status 0, with all 7 packaging tests executing and passing rather than
+skipping.
 
 ## 2. Static Analysis
 
@@ -251,6 +277,14 @@ and their metadata inspected; the wheel was installed into a clean virtual
 environment and the version read from both the runtime and the distribution
 metadata. The 20 version-integrity tests and 7 packaging tests automate
 this.
+
+**Automation status.** Rows 9.8–9.10 are automated by the 7 packaging tests
+in `tests/unit/test_packaging.py`. Before the remediation in §1, those 7
+tests **skipped in CI** because `hatchling` was absent from the CI
+environment, so rows 9.8–9.10 rested on manual execution rather than on
+CI-enforced automation. With `hatchling` added to the `dev` extra they now
+execute in CI, and the rows are backed by automated regression tests in the
+same job that runs the rest of the suite.
 
 **Full inventory.** The F-14 root-cause analysis established that the v0.2.0
 release carried **six** version declarations, not the three originally

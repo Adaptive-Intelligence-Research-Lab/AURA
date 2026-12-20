@@ -394,6 +394,27 @@ earlier run.
 
 **Test decomposition:** 282 unit + 17 integration + 10 E2E = **309**.
 
+### 7.0 CI did not exercise the packaging tests
+
+The figures in 7.1–7.3 are **local** results. The CI run for this branch
+reported **303 passed, 6 skipped** — not 309/309. The six skipped tests are
+the artifact-building packaging tests in `tests/unit/test_packaging.py`;
+the seventh packaging test does not build an artifact and passed in CI.
+
+**Root cause.** `hatchling` was declared only in `[build-system].requires`
+and not in the `dev` extra. PEP 517 build isolation installs the build
+backend transiently during `pip install -e ".[dev]"` but does not leave it
+in the environment, so `import hatchling` inside the test module's
+`_require_backend()` raised `ImportError` and the tests skipped themselves.
+The skip was environmental, not a defect in the test logic — but it meant
+the distribution-metadata lifecycle that F-14 was raised against (rows
+5.1.3–5.1.9, §9.8–9.10) was **not** verified by CI.
+
+**Remediation.** `hatchling>=1.0` was added to the `dev` extra. Verified by
+recreating the CI environment from scratch — fresh venv, `pip install -e
+".[dev]"`, `pytest tests/ -q` — which yields **309 passed, 0 skipped**
+(exit 0), with all 7 packaging tests executing rather than skipping.
+
 **Test count history:** 154 (v0.1.0) → 266 (v0.2.0 tag) → 282 (after the
 F-01…F-04 and F-13 remediation) → **309** (after the F-14 remediation:
 +20 version-integrity, +7 packaging).
@@ -602,8 +623,8 @@ git push origin v0.2.1
 | 13.2.3 | No unresolved release-blocking defect remains | **Yes** — F-09 is an environment credential issue, not a code defect, and does not block the release artifacts |
 | 13.2.4 | Working tree is clean | **Yes** — verified after commit |
 | 13.2.5 | Release changelog is correct | **Yes** — v0.2.1 entry complete, v0.2.0 and earlier entries untouched |
-| 13.2.6 | The packaging lifecycle works | **Yes** — §5 |
-| 13.2.7 | The final test suite passes | **Yes** — 309/309 |
+| 13.2.6 | The packaging lifecycle works | **Yes** — §5; now CI-enforced after the `dev`-extra remediation in §7.0 |
+| 13.2.7 | The final test suite passes | **Yes** — 309/309 locally and in a CI-equivalent clean environment (§7.0) |
 | 13.2.8 | The original release tags remain unchanged | **Yes** — §10 |
 
 ### 13.3 What this report establishes
@@ -628,7 +649,11 @@ git push origin v0.2.1
 
 - That the integration has **succeeded**. No branch was pushed, no PR was
   opened, no merge performed, no tag created, no release published.
-- That CI **will** pass on the remote. CI has not run against these commits.
+- That CI passes **with the packaging tests enabled**. The CI run against
+  these commits reported 303 passed and 6 skipped; the skip was caused by
+  `hatchling` missing from the `dev` extra (§7.0). The remediation is
+  verified only against a locally recreated CI environment — CI has not yet
+  re-run with the corrected `pyproject.toml`.
 - That the GitHub merge will be conflict-free. The branch topology
   indicates a clean fast-forward, but the remote was not modified to prove
   it.
