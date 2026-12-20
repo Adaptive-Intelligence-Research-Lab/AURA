@@ -7,14 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.0] - Unreleased
+## [0.2.0] - 2026-12-20
 
-### Planned
-- Session Manager
-- Context Engine
-- Agent Scheduler
-- Resource Manager
-- Extended Governance Engine
+### Added
+- **SessionManager** — Session lifecycle (create/suspend/resume/complete/archive), concurrent-session isolation, timeout policy, and recovery of resumable state
+- **ContextEngine** — Context construction pipeline, pluggable priority scoring, Context Graph, redundancy removal, compression, versioning, and expiry
+- **ResourceManager** — Complexity estimation, resource allocation pipeline, cognitive model-tier selection, context budgeting, energy awareness, and graceful degradation
+- **AgentScheduler** — DAG-based task execution with explicit dependencies, priority ordering, bounded parallelism, retry classification, cancellation, and observability counters
+- **Extended Governance Engine** — Policy rule evaluation, operational risk scoring, and a complete audit trail over every decision
+- **5 Data Model Modules** — session, context, task, resources, policy
+- **4 Lifecycle Enums** — `SessionState`, `TaskState`, `ContextState`, `ResourceState`
+- **23 New Event Types** — session, context, task, resource, and governance lifecycle events
+- **4 Config Sections** — `session`, `context`, `scheduler`, `resources`
+- **104 New Tests** — unit (session, context, scheduler, resources, governance), integration, and E2E
+- **v0.2.0 Performance Benchmarks** — all 16 architecture-spec budgets measured and met
+- **ADR-001** — Runtime Kernel composition decisions
+
+### Changed
+- `AURARuntime` now wires the four Runtime Kernel subsystems alongside the v0.1 components
+- `AURARuntime` accepts an optional `AuraConfig`; `AURARuntime()` behaves exactly as in v0.1
+- `health()` retains all v0.1 keys and adds `sessions`, `scheduler`, and `resources` sections
+- `GovernanceDecision` gained optional `risk_score`, `matched_policy`, `audit_id`, and `requires_confirmation` fields
+- `GovernanceGate.check()` accepts an optional `GovernanceContext` defaulting to `None`
+
+### Compatibility
+- v0.1 public API and behaviour unchanged — no breaking changes
+- v0.1 event-bus baseline unchanged: 264,670 events/sec, 4.4μs p50 latency, 0.03ms action execution
 
 ## [0.1.0] - 2026-08-10
 

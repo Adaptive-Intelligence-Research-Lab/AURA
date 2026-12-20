@@ -1,6 +1,6 @@
 runtime:
   name: aura
-  version: "0.1.0"
+  version: "0.2.0"
 
 event_bus:
   queue_size: 1000
@@ -11,3 +11,30 @@ observability:
 
 governance:
   default_policy: allow
+
+execution:
+  default_timeout_ms: 30000
+  max_retry_count: 3
+
+session:
+  timeout_ms: 300000
+  max_sessions: 16
+  archive_on_complete: true
+
+context:
+  max_tokens: 4096
+  retrieval_depth: 3
+  compression_strategy: priority
+  reuse_cache: true
+
+scheduler:
+  max_concurrency: 4
+  default_timeout_ms: 30000
+  max_retries: 3
+
+resources:
+  cpu_units: 8.0
+  gpu_units: 2.0
+  memory_mb: 4096.0
+  tokens: 100000
+  enable_degradation: true

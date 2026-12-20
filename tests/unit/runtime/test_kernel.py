@@ -179,6 +179,56 @@ class TestAURARuntime:
         assert health["status"] == "stopped"
 
     @pytest.mark.asyncio
+    async def test_health_before_initialize_does_not_raise(self):
+        """health() reports status instead of crashing when uninitialized.
+
+        A diagnostics call must never raise. This covers the v0.1
+        defect where health() dereferenced an unbuilt state manager.
+        """
+        runtime = AURARuntime()
+
+        health = await runtime.health()
+
+        assert health["initialized"] is False
+        assert health["started"] is False
+        assert health["status"] == "stopped"
+        assert health["kernel_state"] == "created"
+        assert health["capabilities"] == []
+
+    @pytest.mark.asyncio
+    async def test_health_uninitialized_has_all_sections(self):
+        """The uninitialized health payload keeps the same shape as the live one."""
+        runtime = AURARuntime()
+
+        health = await runtime.health()
+
+        for key in (
+            "status",
+            "initialized",
+            "started",
+            "runtime_id",
+            "kernel_state",
+            "capabilities",
+            "sessions",
+            "scheduler",
+            "resources",
+        ):
+            assert key in health
+
+    @pytest.mark.asyncio
+    async def test_stop_is_idempotent(self):
+        """Stopping twice does not raise."""
+        runtime = AURARuntime()
+        await runtime.initialize()
+        await runtime.start()
+
+        await runtime.stop()
+        await runtime.stop()
+
+        health = await runtime.health()
+        assert health["started"] is False
+
+    @pytest.mark.asyncio
     async def test_async_context_manager(self):
         """async with AURARuntime() works."""
         async with AURARuntime() as runtime:
