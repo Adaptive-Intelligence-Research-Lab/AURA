@@ -17,7 +17,8 @@ class EventType(str, Enum):
     """
     Canonical event types that the runtime publishes.
 
-    These are the minimum events required by AURA v0.1.
+    These are the minimum events required by AURA v0.1, extended with
+    the v0.2.0 Runtime Kernel vocabulary.
     """
     # Action lifecycle events
     ACTION_CREATED = "ActionCreated"
@@ -33,6 +34,39 @@ class EventType(str, Enum):
     # Runtime lifecycle events
     RUNTIME_STARTED = "RuntimeStarted"
     RUNTIME_STOPPED = "RuntimeStopped"
+
+    # Session lifecycle events — AURA-008 §11
+    SESSION_CREATED = "SessionCreated"
+    SESSION_ACTIVATED = "SessionActivated"
+    SESSION_SUSPENDED = "SessionSuspended"
+    SESSION_RESUMED = "SessionResumed"
+    SESSION_COMPLETED = "SessionCompleted"
+    SESSION_ARCHIVED = "SessionArchived"
+    SESSION_RECOVERED = "SessionRecovered"
+    SESSION_TIMEOUT = "SessionTimeout"
+
+    # Context lifecycle events — AURA-009 §11
+    CONTEXT_BUILT = "ContextBuilt"
+    CONTEXT_UPDATED = "ContextUpdated"
+    CONTEXT_EXPIRED = "ContextExpired"
+
+    # Task lifecycle events — AURA-010 §7
+    TASK_CREATED = "TaskCreated"
+    TASK_QUEUED = "TaskQueued"
+    TASK_SCHEDULED = "TaskScheduled"
+    TASK_STARTED = "TaskStarted"
+    TASK_COMPLETED = "TaskCompleted"
+    TASK_FAILED = "TaskFailed"
+    TASK_CANCELLED = "TaskCancelled"
+
+    # Resource lifecycle events — AURA-011 §8
+    RESOURCE_ALLOCATED = "ResourceAllocated"
+    RESOURCE_RELEASED = "ResourceReleased"
+    RESOURCE_EXHAUSTED = "ResourceExhausted"
+
+    # Governance events — AURA-012 §10
+    POLICY_EVALUATED = "PolicyEvaluated"
+    GOVERNANCE_DENIED = "GovernanceDenied"
 
 
 @dataclass(frozen=True)
