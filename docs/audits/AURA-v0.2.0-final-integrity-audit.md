@@ -50,8 +50,8 @@ This audit covers the v0.2.0 Runtime Kernel release as it stood at tag `v0.2.0`.
 
 | Measure | v0.1.0 | v0.2.0 at tag | After remediation |
 |---------|--------|---------------|------------------|
-| Collected | 154 | 266 | 280 |
-| Passed | 154 | 266 | 280 |
+| Collected | 154 | 266 | 282 |
+| Passed | 154 | 266 | 282 |
 | Failed | 0 | 0 | 0 |
 | Skipped | 0 | 0 | 0 |
 | Errors | 0 | 0 | 0 |
@@ -347,7 +347,7 @@ All three documents corrected to **266**, with the category breakdown (239 unit,
 
 #### Verification
 
-`pytest --collect-only -q` reports 266 at the audited commit; the corrected figure is 280 after the audit's regression tests were added.
+`pytest --collect-only -q` reports 266 at the audited commit; the corrected figure is 282 after the audit's regression tests were added (266 at tag + 14 remediation tests + 2 added by the v0.2.1 review).
 
 ---
 
@@ -543,7 +543,9 @@ Twelve behavioural probes executed against the implementation. All passed.
 | **Unsatisfiable dependencies rejected at submit time** | **Pass after F-03 remediation** |
 | **Clean shutdown cancels in-flight work** | **Pass after F-04 remediation** |
 
-**Deadlock / starvation / duplicate-execution analysis.** No deadlock was found: cycle detection breaks the wait, and `run()` always makes progress because a cycle yields zero ready tasks and falls through to the blocked branch. No starvation was found — priority ordering is stable and insertion order breaks ties. **No duplicate execution** was found: the handler invocation count is exactly 1 per task even across repeated `run()` calls. F-01 destroyed the *recorded result* but did not re-invoke the handler.
+**Deadlock / starvation / duplicate-execution analysis.** No deadlock was found: cycle detection breaks the wait, and `run()` always makes progress because a cycle yields zero ready tasks and falls through to the blocked branch. No starvation was found — priority ordering is stable and insertion order breaks ties.
+
+> **Correction (v0.2.1 review).** This section originally asserted that *"No duplicate execution was found: the handler invocation count is exactly 1 per task even across repeated `run()` calls."* That claim was verified against **sequential** `run()` calls only. An independent v0.2.1 review later demonstrated that **overlapping** `run()` calls execute the same task twice — the handler runs twice, and the duplicated side effects are not idempotent. The defect is pre-existing at tag `v0.2.0` and was not introduced by the F-01 remediation, but the original assertion was too strong. It is tracked and fixed as **F-13** in `docs/audits/AURA-v0.2.1-release-candidate-review.md`.
 
 ### 5.4 ResourceManager (AURA-011) — Pass
 
@@ -701,7 +703,7 @@ These are **not** defects. They are boundaries of what v0.2.0 implements, record
 | `tests/unit/runtime/test_governance.py` | 4 — malformed-policy failure and valid-effect preservation |
 | `tests/unit/runtime/test_kernel.py` | 1 — kernel-level shutdown integration |
 
-**Net: 266 → 280 tests.** No test was removed, weakened or skipped.
+**Net: 266 → 282 tests.** No test was removed, weakened or skipped.
 
 ### 8.3 Documentation changes
 
@@ -710,14 +712,14 @@ These are **not** defects. They are boundaries of what v0.2.0 implements, record
 | `README.md` | 258 → **266** tests, with the 239/17/10 category split; baseline figures replaced with the re-measured range; benchmark line updated to the verified p50 values |
 | `CHANGELOG.md` | 104 → **112** new tests with the decomposition stated; a **Fixed** section added for F-01 through F-03; baseline wording changed from "unchanged" to "re-measured" |
 | `ROADMAP.md` | 258 → **266** tests |
-| `adr/ADR-001-runtime-kernel-composition.md` | 258 → **280** tests (post-remediation value); baseline figures updated; a note records that the original 258 figure was incorrect |
+| `adr/ADR-001-runtime-kernel-composition.md` | 258 → **282** tests (post-remediation value); baseline figures updated; a note records that the original 258 figure was incorrect |
 
 ### 8.4 Verification after remediation
 
 | Check | Command | Result |
 |-------|---------|--------|
-| Unit + integration + E2E | `pytest tests/ -q` | **280 passed**, 0 failed, 0 skipped |
-| Collection consistency | `pytest --collect-only -q` | **280 collected**, identical with and without cacheprovider |
+| Unit + integration + E2E | `pytest tests/ -q` | **282 passed**, 0 failed, 0 skipped |
+| Collection consistency | `pytest --collect-only -q` | **282 collected**, identical with and without cacheprovider |
 | Lint | `ruff check src/ tests/ qa_probe.py` | **All checks passed** |
 | Type check | `mypy src/aura/ --ignore-missing-imports` | **Success: no issues in 43 source files** |
 | QA probe | `python qa_probe.py` | **15/15 probes passed** |
@@ -763,12 +765,12 @@ No Critical finding was identified. No High finding remains open. The release is
 | Criterion | Status |
 |---|---|
 | Release metadata internally consistent | **PASS** — after F-05/F-06/F-07 remediation |
-| Test counts verified and reconciled | **PASS** — 280 collected = 280 passed; 266 at tag + 14 regression |
-| Complete test suite passes | **PASS** — 280/280, 0 skipped, 0 errors |
+| Test counts verified and reconciled | **PASS** — 282 collected = 282 passed; 266 at tag + 16 regression |
+| Complete test suite passes | **PASS** — 282/282, 0 skipped, 0 errors |
 | Lint passes | **PASS** — `ruff check` clean |
 | Type checking passes | **PASS** — 43 files, 0 issues |
 | v0.1 compatibility verified | **PASS** — 154/154 in isolation; no breaking changes; one deliberate `health()` behaviour change documented |
-| Runtime subsystem behaviour test-supported | **PASS** — all six subsystems probed; 280 tests |
+| Runtime subsystem behaviour test-supported | **PASS** — all six subsystems probed; 282 tests |
 | Benchmark claims reproducible | **PASS** — all 16 budgets met; v0.1 baseline re-measured |
 | Documentation matches implementation | **PASS** — verified and corrected |
 | Release-critical findings resolved | **PASS** — all 4 code defects resolved with regression tests |
@@ -776,7 +778,7 @@ No Critical finding was identified. No High finding remains open. The release is
 
 ### 10.3 Explicit statement of what v0.2.0 does and does not claim
 
-v0.2.0 implements a deterministic, offline runtime kernel: session lifecycle management, context construction over registered sources, DAG-based task scheduling with bounded parallelism and retry classification, declared-budget resource allocation with graceful degradation, and a policy-and-risk governance gate with an audit trail — composed by `AURARuntime` and exercised by 280 tests.
+v0.2.0 implements a deterministic, offline runtime kernel: session lifecycle management, context construction over registered sources, DAG-based task scheduling with bounded parallelism and retry classification, declared-budget resource allocation with graceful degradation, and a policy-and-risk governance gate with an audit trail — composed by `AURARuntime` and exercised by 282 tests.
 
 v0.2.0 does **not** contain learning, reasoning, planning, reflection or a memory system. It does not consult any model or network service. Its context is populated only by an in-memory test fixture. Its model-tier selection is a declared-signal heuristic, not learned behaviour. Its governance gate surfaces a confirmation requirement without enforcing it. These are the boundaries of the release and are recorded so that no downstream reader attributes intelligence or enforcement to the runtime that the runtime does not implement.
 
