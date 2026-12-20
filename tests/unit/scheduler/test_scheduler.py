@@ -414,3 +414,181 @@ class TestSchedulerConcurrency:
         assert scheduler.state_of(bad.id) == TaskState.FAILED
         assert scheduler.state_of(dependent.id) == TaskState.CANCELLED
         assert scheduler.state_of(sibling.id) == TaskState.COMPLETED
+
+
+class TestTerminalStateIntegrity:
+    """A task in a terminal state must never be re-executed or overwritten."""
+
+    @pytest.mark.asyncio
+    async def test_second_run_preserves_completed_task(self):
+        """A completed task keeps its state and result across a second run()."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus)
+
+        calls: list[str] = []
+
+        async def handler(task: Task) -> TaskResult:
+            calls.append(task.name)
+            return TaskResult(success=True, output={"ok": True})
+
+        scheduler.register_default_handler(handler)
+
+        task = await scheduler.submit(Task(name="work"))
+        await scheduler.run()
+
+        assert task.state == TaskState.COMPLETED.value
+        assert task.result is not None
+        assert task.result.success is True
+        assert task.result.output == {"ok": True}
+
+        await scheduler.run()
+
+        # The second run must not re-execute the task, nor overwrite the
+        # recorded success with a spurious dependency failure.
+        assert len(calls) == 1
+        assert task.state == TaskState.COMPLETED.value
+        assert task.result.success is True
+        assert task.result.output == {"ok": True}
+        assert task.result.error is None
+
+    @pytest.mark.asyncio
+    async def test_second_run_preserves_failed_task(self):
+        """A failed task keeps its state and error across a second run()."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus)
+
+        async def handler(task: Task) -> TaskResult:
+            return TaskResult(
+                success=False,
+                error="boom",
+                metadata={"failure_class": FailureClass.PERMANENT.value},
+            )
+
+        scheduler.register_default_handler(handler)
+
+        task = await scheduler.submit(Task(name="work"))
+        await scheduler.run()
+
+        assert task.state == TaskState.FAILED.value
+        assert task.result.error == "boom"
+
+        await scheduler.run()
+
+        assert task.state == TaskState.FAILED.value
+        assert task.result.error == "boom"
+
+    @pytest.mark.asyncio
+    async def test_second_run_preserves_cancelled_task(self):
+        """A cancelled task keeps its state across a second run()."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus)
+
+        task = await scheduler.submit(Task(name="work"))
+        await scheduler.cancel(task.id)
+
+        await scheduler.run()
+
+        assert task.state == TaskState.CANCELLED.value
+
+
+class TestDependencyValidation:
+    """A task may only depend on work that can still complete."""
+
+    @pytest.mark.asyncio
+    async def test_submit_rejects_cancelled_dependency(self):
+        """Depending on a cancelled task is rejected at submit time."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus)
+
+        first = await scheduler.submit(Task(name="first"))
+        await scheduler.cancel(first.id)
+
+        with pytest.raises(ValueError, match="can never complete"):
+            await scheduler.submit(Task(name="second", depends_on=[first.id]))
+
+    @pytest.mark.asyncio
+    async def test_submit_rejects_failed_dependency(self):
+        """Depending on a failed task is rejected at submit time."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus)
+
+        async def handler(task: Task) -> TaskResult:
+            return TaskResult(
+                success=False,
+                error="boom",
+                metadata={"failure_class": FailureClass.PERMANENT.value},
+            )
+
+        scheduler.register_default_handler(handler)
+
+        first = await scheduler.submit(Task(name="first"))
+        await scheduler.run()
+        assert scheduler.state_of(first.id) == TaskState.FAILED
+
+        with pytest.raises(ValueError, match="can never complete"):
+            await scheduler.submit(Task(name="second", depends_on=[first.id]))
+
+    @pytest.mark.asyncio
+    async def test_submit_accepts_completed_dependency(self):
+        """Depending on a completed task is still accepted."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus)
+        scheduler.register_default_handler(ok_handler)
+
+        first = await scheduler.submit(Task(name="first"))
+        await scheduler.run()
+        assert scheduler.state_of(first.id) == TaskState.COMPLETED
+
+        second = await scheduler.submit(Task(name="second", depends_on=[first.id]))
+
+        assert second.state == TaskState.QUEUED.value
+
+
+class TestSchedulerShutdown:
+    """The scheduler can be shut down cleanly."""
+
+    @pytest.mark.asyncio
+    async def test_shutdown_cancels_queued_task(self):
+        """A queued task is cancelled when the scheduler shuts down."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus)
+
+        task = await scheduler.submit(Task(name="pending"))
+
+        await scheduler.shutdown()
+
+        assert task.state == TaskState.CANCELLED.value
+        assert task.result.success is False
+
+    @pytest.mark.asyncio
+    async def test_submit_after_shutdown_is_rejected(self):
+        """No new work is accepted after shutdown."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus)
+
+        await scheduler.shutdown()
+
+        with pytest.raises(RuntimeError, match="shut down"):
+            await scheduler.submit(Task(name="late"))
+
+    @pytest.mark.asyncio
+    async def test_shutdown_is_idempotent(self):
+        """Calling shutdown twice is safe."""
+        bus = EventBus()
+        await bus.start()
+        scheduler = AgentScheduler(bus)
+
+        task = await scheduler.submit(Task(name="pending"))
+
+        await scheduler.shutdown()
+        await scheduler.shutdown()
+
+        assert scheduler.state_of(task.id) == TaskState.CANCELLED
