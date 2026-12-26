@@ -1,0 +1,9 @@
+#!/bin/sh
+branch=$(git symbolic-ref --short -q HEAD)
+case "$branch" in
+  main|develop)
+    echo "Refusing to commit on '$branch'. Create a branch: git switch -c feat/<name>"
+    exit 1 ;;
+esac
+. "$(dirname "$0")/find-python"
+exec "$PY" scripts/check.py --fast

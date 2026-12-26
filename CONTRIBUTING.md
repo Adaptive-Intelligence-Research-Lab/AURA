@@ -143,6 +143,16 @@ v0.6.0   Android Automation
 v1.0.0   First Complete Offline Agent
 ```
 
+### Working With AI Coding Agents
+
+Every agent follows [`AGENTS.md`](AGENTS.md), whichever tool runs it. The rules
+that matter are enforced by `python scripts/check.py`, which git hooks and CI both
+run. Install the hooks once per clone:
+
+```bash
+python scripts/check.py --install-hooks
+```
+
 ### Development Setup
 
 ```bash
