@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Agent loop** — `AGENTS.md` gives every coding agent the same workflow,
+  `scripts/check.py` is the single gate for agents, git hooks and CI,
+  `scripts/drive.py` drives the real runtime and prints its events, and
+  `tests/architecture/` enforces the ADR-001 layering.
+
+### Known Issues
+
+- Overlapping `AgentScheduler.run()` calls cancel tasks whose dependency is
+  still running. Present in v0.2.1. See `.agents/tasks/fix-scheduler-overlap.md`.
+
 ## [0.2.1] - Unreleased
 
 A patch release remediating defects found by the v0.2.0 final release

@@ -1,0 +1,7 @@
+cd "$(git rev-parse --show-toplevel)" || exit 1
+for PY in "${VIRTUAL_ENV:-.none}/Scripts/python.exe" "${VIRTUAL_ENV:-.none}/bin/python" \
+          .venv311/Scripts/python.exe .venv311/bin/python \
+          .venv/Scripts/python.exe .venv/bin/python; do
+  [ -x "$PY" ] && break
+  PY=python
+done
